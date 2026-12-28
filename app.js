@@ -7,10 +7,15 @@ import connectDB from './dbConfig.js';
 dotenv.config();
 const app = express();
 
-// Comma-separated list in CORS_ORIGINS overrides the defaults
-const allowedOrigins = process.env.CORS_ORIGINS
-  ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
-  : ['https://noorfatimaqureshi.onrender.com', 'http://localhost:5173'];
+// Comma-separated list of allowed frontend origins; falls back to the local Vite dev server
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+if (!process.env.CORS_ORIGINS) {
+  console.warn('CORS_ORIGINS is not set; only allowing http://localhost:5173');
+}
 
 const corsOptions = {
     origin: allowedOrigins,
