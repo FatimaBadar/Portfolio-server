@@ -10,7 +10,7 @@ const app = express();
 // Comma-separated list in CORS_ORIGINS overrides the defaults
 const allowedOrigins = process.env.CORS_ORIGINS
   ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
-  : ['https://noorfatimaqureshi.vercel.app', 'http://localhost:5173'];
+  : ['https://noorfatimaqureshi.onrender.com', 'http://localhost:5173'];
 
 const corsOptions = {
     origin: allowedOrigins,
