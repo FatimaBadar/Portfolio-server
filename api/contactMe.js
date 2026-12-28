@@ -1,5 +1,6 @@
 import express from "express";
 import transporter from "../emailConfig.js"
+import ContactMessage from "../models/ContactMessage.js";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -18,6 +19,14 @@ router.post('/', async (req, res) => {
     return res.status(400).json({ message: "Invalid or missing contact form data" });
   }
 
+  // Save first so the message isn't lost if the email fails to send
+  let record;
+  try {
+    record = await ContactMessage.create({ firstname, lastname, email, message });
+  } catch (error) {
+    console.error("Failed to save contact message:", error);
+  }
+
   const name = singleLine(`${firstname} ${lastname}`);
   const mailOptions = {
     // Send from our own account; the visitor's address goes in Reply-To so it can't spoof the sender
@@ -30,9 +39,15 @@ router.post('/', async (req, res) => {
 
   try {
     await transporter.sendMail(mailOptions);
+    if (record) {
+      await ContactMessage.updateOne({ _id: record._id }, { emailSent: true }).catch((error) =>
+        console.error("Failed to mark contact message as sent:", error));
+    }
     return res.status(200).json({ message: "Message Sent" });
   } catch (error) {
     console.error("Failed to send contact email:", error);
+    // The message is still stored, so the visitor's submission went through
+    if (record) return res.status(200).json({ message: "Message received" });
     return res.status(500).json({ message: "Failed to send message" });
   }
 });
