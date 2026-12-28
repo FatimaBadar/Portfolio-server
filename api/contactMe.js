@@ -1,5 +1,5 @@
 import express from "express";
-import transporter from "../emailConfig.js"
+import sendMail from "../emailConfig.js"
 import ContactMessage from "../models/ContactMessage.js";
 import dotenv from "dotenv";
 
@@ -38,7 +38,7 @@ router.post('/', async (req, res) => {
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendMail(mailOptions);
     if (record) {
       await ContactMessage.updateOne({ _id: record._id }, { emailSent: true }).catch((error) =>
         console.error("Failed to mark contact message as sent:", error));
